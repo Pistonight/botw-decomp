@@ -53,32 +53,29 @@ void CreatePlayerEquipActorMgr::init() {
     mDebugStub.init();
 }
 
-// NON_MATCHING single reorder
 void CreatePlayerEquipActorMgr::postCalc() {
     if (mIsLoading.isZero()) {
         // nothing is loading
         return;
     }
-    auto* handle = &mProcHandles[0];
-    for (s32 i = 0; i < (s32)CreateEquipmentSlot::Length; ++i, ++handle) {
-        if (!isSlotLoading(i)) {
-            continue;
-        }
-        if (handle->hasProcCreationFailed()) {
-            handle->isProcCreationCancelled();
-            handle->deleteProc();
-            mEntries[i].reset();
-            mIsLoading.resetBit(i);
-            continue;
-        }
-
-        if (handle->isProcReady()) {
-            if (isArmorCreateEquipmentSlot(i)) {
-                auto* actor = sead::DynamicCast<ksys::act::Actor>(handle->releaseAndWakeProc());
-                mEntries[i].mProcLink.acquire(actor, false);
+    s32 i = 0;
+    for (auto& entry : mEntries) {
+        if (isSlotLoading(i)) {
+            auto& handle = mProcHandles[i];
+            if (handle.hasProcCreationFailed()) {
+                handle.isProcCreationCancelled();
+                handle.deleteProc();
+                entry.reset();
+                mIsLoading.resetBit(i);
+            } else if (handle.isProcReady()) {
+                if (isArmorCreateEquipmentSlot(i)) {
+                    auto* actor = sead::DynamicCast<ksys::act::Actor>(handle.releaseAndWakeProc());
+                    entry.mProcLink.acquire(actor, false);
+                }
+                entry.mStatus = EntryStatus::Ready;
             }
-            mEntries[i].mStatus = EntryStatus::Ready;
         }
+        ++i;
     }
 }
 

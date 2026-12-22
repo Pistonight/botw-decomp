@@ -106,6 +106,9 @@ private:
         T& operator[](s32 idx) { return mArray[idx]; }
         const T& operator[](s32 idx) const { return mArray[idx]; }
         s32 size() const { return mArray.size(); }
+
+        T* begin() { return mArray.getBufferPtr(); }
+        T* end() { return begin() + size(); }
     };
 
     class Entry {
