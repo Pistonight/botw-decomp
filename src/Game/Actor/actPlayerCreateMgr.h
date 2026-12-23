@@ -107,6 +107,7 @@ private:
         const T& operator[](s32 idx) const { return mArray[idx]; }
         s32 size() const { return mArray.size(); }
 
+        // using SafeArray's iterator doesn't match
         T* begin() { return mArray.getBufferPtr(); }
         T* end() { return begin() + size(); }
     };
